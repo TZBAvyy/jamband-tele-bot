@@ -1,31 +1,6 @@
-from telegram import Update
-from telegram.ext import ContextTypes
-from datetime import datetime
-
+from datetime import datetime, timezone
 from helper.database import Database
 from helper.sql_classes import Booking
-from helper.functions import create_booking_obj
-
-async def read_all_entries(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    try:
-        data = get_all_bookings()
-        if len(data) == 0:
-            chat_response = "No bookings found."
-        else:
-            chat_response = "All Bookings:\n-------------------------\n"
-        for booking in data:
-            start_time_str = booking.start_time.strftime("%Y-%m-%d %H:%M:%S")
-            end_time_str = booking.end_time.strftime("%Y-%m-%d %H:%M:%S")
-            chat_response += (
-            f"Booking ID: {booking.id}\n"
-            f"Name of Booker: {booking.name_of_booker}\n"
-            f"Start Time: {start_time_str}\n"
-            f"End Time: {end_time_str}\n"
-            "-------------------------\n"
-            )
-    except Exception:
-        chat_response = "An error occurred"
-    await context.bot.send_message(chat_id=update.effective_chat.id, text=chat_response)
 
 def get_all_bookings(include_deleted: bool = False) -> list[Booking]:
     """Return all bookings, converting database rows to Booking objects."""
@@ -35,14 +10,42 @@ def get_all_bookings(include_deleted: bool = False) -> list[Booking]:
             query += " WHERE is_deleted = 0"
         query += " ORDER BY start_time, id"
         rows = database.setup().execute(query).fetchall()
-    return [create_booking_obj(row) for row in rows]
+    return [Booking.from_db_row(row) for row in rows]
 
-def get_booking_by_id(booking_id: int) -> Booking | None:
-    """Return a single booking by its ID, or None if not found."""
+def get_current_bookings() -> list[Booking]:
+    """Return all bookings, converting database rows to Booking objects."""
+    current_date = datetime.now(timezone.utc)
     with Database() as database:
-        row = database.setup().execute(
-            "SELECT * FROM Bookings WHERE id = ?", (booking_id,)
-        ).fetchone()
+        rows = database.setup().execute(
+            "SELECT * FROM Bookings WHERE start_time > ? ORDER BY start_time, id", (current_date,)
+        ).fetchall()
+    return [Booking.from_db_row(row) for row in rows]
+
+def get_booking(booking_id: int = None, name: str = None, band_id: int = None) -> Booking | None:
+    """Return a single booking by its ID, name, or band ID, or None if not found."""
+    with Database() as database:
+        if booking_id is not None:
+            row = database.setup().execute(
+                "SELECT * FROM Bookings WHERE id = ?", (booking_id,)
+            ).fetchone()
+        elif name is not None:
+            row = database.setup().execute(
+                "SELECT * FROM Bookings WHERE name_of_booker = ?", (name,)
+            ).fetchone()
+        elif band_id is not None:
+            row = database.setup().execute(
+                "SELECT * FROM Bookings WHERE band_id = ?", (band_id,)
+            ).fetchone()
+        else:
+            return None
     if row is None:
         return None
-    return create_booking_obj(row)
+    return Booking.from_db_row(row)
+
+def get_bookings_by_date(date: str) -> list[Booking]:
+    """Return all bookings for a specific date."""
+    with Database() as database:
+        rows = database.setup().execute(
+            "SELECT * FROM Bookings WHERE DATE(start_time) = ?", (date,)
+        ).fetchall()
+    return [Booking.from_db_row(row) for row in rows]

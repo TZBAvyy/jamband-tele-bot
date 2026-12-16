@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Optional
+from typing import Any, Optional, Self
 
 @dataclass
 class Member:
@@ -41,6 +41,17 @@ class Booking:
 	start_time: Optional[datetime] = None
 	end_time: Optional[datetime] = None
 	is_deleted: bool = False
+
+	@classmethod
+	def from_db_row(cls, data: Any) -> Self:
+		return cls(
+			id=data["id"],
+			name_of_booker=data["name_of_booker"],
+			band_id=data["band_id"],
+			start_time=data["start_time"],
+			end_time=data["end_time"],
+			is_deleted=bool(data["is_deleted"]),
+		)
 
 @dataclass
 class Admin:

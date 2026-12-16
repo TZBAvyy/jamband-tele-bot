@@ -29,8 +29,8 @@ INSERT INTO `BandMembers` (`band_id`, `member_id`, `main_role`) VALUES
 
 INSERT INTO `Bookings` (`band_id`, `name_of_booker`, `start_time`, `end_time`, `is_deleted`) VALUES
 	(1, 'Morgan Events', '2026-07-18 18:00:00', '2026-07-18 19:00:00', FALSE),
-	(3, 'Jamie Smith', '2026-08-02 19:00:00', '2026-08-02 20:00:00', FALSE),
-	(NULL, 'Unassigned test booking', '2026-08-10 15:00:00', '2026-08-10 16:00:00', FALSE),
+	(3, 'Jamie Smith', '2027-08-02 19:00:00', '2027-08-02 20:00:00', FALSE),
+	(NULL, 'Unassigned test booking', '2027-08-10 15:00:00', '2027-08-10 16:00:00', FALSE),
     (NULL, 'Deleted booking test', '2026-09-10 15:00:00', '2026-09-10 16:00:00', TRUE);
 
 INSERT INTO `Admin` (`name`, `password`) VALUES

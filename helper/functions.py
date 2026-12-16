@@ -18,13 +18,18 @@ def check_booking(existing: Booking | Event, new: Booking) -> bool:
     # another ends does not conflict.
     return existing.start_time < new.end_time and new.start_time < existing.end_time
 
-def create_booking_obj(item: Any) -> Booking:
-    """Convert a database row or dictionary to a Booking object."""
-    return Booking(
-        id=item["id"],
-        band_id=item["band_id"],
-        name_of_booker=item["name_of_booker"],
-        start_time=item["start_time"],
-        end_time=item["end_time"],
-        is_deleted=bool(item["is_deleted"]),
-    )
+def create_message_booking_list(data: list[Booking]) -> str:
+    if len(data) == 0:
+        chat_response = "No bookings found."
+    else:
+        chat_response = "All Bookings:\n-------------------------\n"
+    for booking in data:
+        chat_response += (
+        f"Booking ID: {booking.id}\n"
+        f"Name of Booker: {booking.name_of_booker}\n"
+        f"Start Time: {booking.start_time}\n"
+        f"End Time: {booking.end_time}\n"
+        f"Is Deleted: {booking.is_deleted}\n"
+        "-------------------------\n"
+        )
+    return chat_response
