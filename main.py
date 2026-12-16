@@ -1,13 +1,17 @@
 import logging
+from pathlib import Path
 from telegram import Update
 from telegram.ext import filters, MessageHandler, ApplicationBuilder, ContextTypes, CommandHandler
 import os
 from dotenv import load_dotenv
 
-load_dotenv()
-from api_methods.methods import *
+from api.bookings import read
+from messages import start_message, help_message
+from helper.database import Database
 
-TELE_API_TOKEN = os.getenv("TELE_API_TOKEN")
+load_dotenv()
+TELE_API_TOKEN = os.getenv("TELE_API_TOKEN", "")
+os.environ.pop("SSL_CERT_FILE", None)
 
 logging.basicConfig(
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
@@ -15,27 +19,26 @@ logging.basicConfig(
 )
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    start_message = """
-Hi, I'm Hall 1 Jamband's Music Room Booking Bot!
-"""
     await context.bot.send_message(chat_id=update.effective_chat.id, text=start_message)
     await help_command(update, context)
 
 async def help_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    help_message = """
-Here are the list of commands available:
-/help - Show this help message
-/read - Read all current booking entries
-"""
     await context.bot.send_message(chat_id=update.effective_chat.id, text=help_message)
 
+def init_db():
+    init_file = Path("init.sql").read_text(encoding='utf-8')
+    with Database() as db:
+        conn = db.setup()
+        conn.executescript(init_file)
+        conn.executescript(Path("test.sql").read_text(encoding='utf-8'))
 
 if __name__ == '__main__':
     application = ApplicationBuilder().token(TELE_API_TOKEN).build()
+    init_db()
     
     start_handler = CommandHandler('start', start)
     help_handler = CommandHandler('help', help_command)
-    read_handler = CommandHandler('read', read_all_entries)
+    read_handler = CommandHandler('read', read.read_all_entries)
 
     application.add_handler(start_handler)
     application.add_handler(help_handler)
