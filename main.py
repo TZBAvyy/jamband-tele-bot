@@ -11,6 +11,7 @@ from helper.database import Database
 
 load_dotenv()
 TELE_API_TOKEN = os.getenv("TELE_API_TOKEN", "")
+ENV = os.getenv("ENV", "prod")
 os.environ.pop("SSL_CERT_FILE", None)
 
 logging.basicConfig(
@@ -25,16 +26,18 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
 async def help_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await context.bot.send_message(chat_id=update.effective_chat.id, text=help_message)
 
-def init_db():
-    init_file = Path("init.sql").read_text(encoding='utf-8')
+def init_db(env: str):
     with Database() as db:
         conn = db.setup()
-        conn.executescript(init_file)
-        conn.executescript(Path("test.sql").read_text(encoding='utf-8'))
+        if env == "dev":
+            conn.executescript(Path("init_dev.sql").read_text(encoding='utf-8'))
+            conn.executescript(Path("test.sql").read_text(encoding='utf-8'))
+        elif env == "prod":
+            conn.executescript(Path("init.sql").read_text(encoding='utf-8'))
 
 if __name__ == '__main__':
     application = ApplicationBuilder().token(TELE_API_TOKEN).build()
-    init_db()
+    init_db(env=ENV)
     
     start_handler = CommandHandler('start', start)
     help_handler = CommandHandler('help', help_command)

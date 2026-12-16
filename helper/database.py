@@ -1,6 +1,7 @@
 """SQLite database connection management."""
 
 import sqlite3
+import os
 from pathlib import Path
 from typing import Optional, Union
 
@@ -9,7 +10,8 @@ class Database:
 	"""Open a SQLite database when initialized and provide setup helpers."""
 
 	def __init__(self, database_path: Union[str, Path] = "jamband.db") -> None:
-		self.database_path = Path(database_path)
+		ENV = os.getenv("ENV", "prod")
+		self.database_path = Path(database_path) if ENV == "prod" else Path("jamband-dev.db")
 		self.database_path.parent.mkdir(parents=True, exist_ok=True)
 		self.connection: Optional[sqlite3.Connection] = None
 		self.setup()
