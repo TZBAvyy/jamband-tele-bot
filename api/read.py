@@ -21,26 +21,14 @@ def get_current_bookings() -> list[Booking]:
         ).fetchall()
     return [Booking.from_db_row(row) for row in rows]
 
-def get_booking(booking_id: int = None, name: str = None, band_id: int = None) -> Booking | None:
-    """Return a single booking by its ID, name, or band ID, or None if not found."""
+def get_bookings_by_tele_id(telegram_id: int, include_deleted: bool = False) -> list[Booking]:
+    """Return all bookings made by the user by their telegram ID."""
     with Database() as database:
-        if booking_id is not None:
-            row = database.setup().execute(
-                "SELECT * FROM Bookings WHERE id = ?", (booking_id,)
-            ).fetchone()
-        elif name is not None:
-            row = database.setup().execute(
-                "SELECT * FROM Bookings WHERE name_of_booker = ?", (name,)
-            ).fetchone()
-        elif band_id is not None:
-            row = database.setup().execute(
-                "SELECT * FROM Bookings WHERE band_id = ?", (band_id,)
-            ).fetchone()
-        else:
-            return None
-    if row is None:
-        return None
-    return Booking.from_db_row(row)
+        query = "SELECT * FROM Bookings WHERE telegram_id = ?"
+        if not include_deleted:
+            query += " AND is_deleted = 0"
+        rows = database.setup().execute(query, (telegram_id,)).fetchall()
+    return [Booking.from_db_row(row) for row in rows]
 
 def get_bookings_by_date(date: str) -> list[Booking]:
     """Return all bookings for a specific date."""
@@ -49,3 +37,11 @@ def get_bookings_by_date(date: str) -> list[Booking]:
             "SELECT * FROM Bookings WHERE DATE(start_time) = ?", (date,)
         ).fetchall()
     return [Booking.from_db_row(row) for row in rows]
+
+def get_all_tele_user() -> list[tuple[int, str]]:
+    """Return all Telegram users as a list of tuples (telegram_id, name)."""
+    with Database() as database:
+        rows = database.setup().execute(
+            "SELECT telegram_id, name FROM TeleUsers"
+        ).fetchall()
+    return [(row[0], row[1]) for row in rows]

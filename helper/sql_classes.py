@@ -36,7 +36,8 @@ class Event:
 @dataclass
 class Booking:
 	id: int
-	name_of_booker: str 
+	name_of_user: str 
+	telegram_id: str
 	band_id: Optional[int] = None
 	start_time: Optional[datetime] = None
 	end_time: Optional[datetime] = None
@@ -46,11 +47,12 @@ class Booking:
 	def from_db_row(cls, data: Any) -> Self:
 		return cls(
 			id=data["id"],
-			name_of_booker=data["name_of_booker"],
+			name_of_user=data["name_of_user"],
 			band_id=data["band_id"],
 			start_time=data["start_time"],
 			end_time=data["end_time"],
 			is_deleted=bool(data["is_deleted"]),
+			telegram_id=data["telegram_id"],
 		)
 
 @dataclass

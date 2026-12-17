@@ -26,7 +26,7 @@ def create_message_booking_list(data: list[Booking]) -> str:
     for booking in data:
         chat_response += (
         f"Booking ID: {booking.id}\n"
-        f"Name of Booker: {booking.name_of_booker}\n"
+        f"Name of Booker: {booking.name_of_user}\n"
         f"Start Time: {booking.start_time}\n"
         f"End Time: {booking.end_time}\n"
         f"Is Deleted: {booking.is_deleted}\n"
