@@ -1,5 +1,5 @@
 from telegram.ext import  Application, CommandHandler, ConversationHandler, MessageHandler, filters
-from api.methods import *
+from api.callbacks import *
 
 def setup_handlers(app: Application) -> None:
     """

@@ -5,7 +5,6 @@ import os
 from dotenv import load_dotenv
 
 from api.handlers import setup_handlers
-from api.methods import *
 from helper.database import Database
 
 def main():

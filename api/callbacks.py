@@ -5,13 +5,13 @@ from datetime import datetime
 from api import read
 from api import create
 from helper.functions import create_message_booking_list, check_booking
-from helper.constants import start_message, help_message, KEYBOARD_BUTTONS
+from helper.constants import MESSAGES, KEYBOARD_BUTTONS
 from helper.sql_classes import Booking
 
 async def start_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    await context.bot.send_message(chat_id=update.effective_chat.id, text=start_message)
+    await context.bot.send_message(chat_id=update.effective_chat.id, text=MESSAGES["start_message"])
     keyboard = ReplyKeyboardMarkup(KEYBOARD_BUTTONS, resize_keyboard=True, input_field_placeholder="Choose an option")
-    await context.bot.send_message(chat_id=update.effective_chat.id, text=help_message, reply_markup=keyboard)
+    await context.bot.send_message(chat_id=update.effective_chat.id, text=MESSAGES["help_message"], reply_markup=keyboard)
 
 async def get_all_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
     try:
@@ -31,12 +31,12 @@ async def get_current_callback(update: Update, context: ContextTypes.DEFAULT_TYP
 
 async def cancel_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
     """Cancels any conversation."""
-    await update.message.reply_text(text="Process has been cancelled.")
+    await update.message.reply_text(text=MESSAGES["cancel"])
     return ConversationHandler.END
 
 async def add_booking_start_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
     """Start of booking conversation. Asks the user for their name."""
-    await update.message.reply_text(text="Please provide the following details for the booking.\n1. Could I get the name for the booking? (Either you or the person you are booking for)")
+    await update.message.reply_text(text=MESSAGES["add_booking_start"])
 
     user = update.effective_user
     create.add_tele_user(user.id, user.first_name)
@@ -49,7 +49,7 @@ async def add_booking_name_callback(update: Update, context: ContextTypes.DEFAUL
     booking_name = update.message.text
     context.user_data['booking_name'] = booking_name
 
-    await update.message.reply_text(text="2. What date would you like to book? (Please use YYYY-MM-DD format)")
+    await update.message.reply_text(text=MESSAGES["add_booking_date"])
 
     return 2
 
@@ -64,7 +64,7 @@ async def add_booking_date_callback(update: Update, context: ContextTypes.DEFAUL
     context.user_data['existing_bookings'] = existing_bookings
     await update.message.reply_text(text=f"Existing bookings for {booking_date}:\n{exist_book_response}")
 
-    await update.message.reply_text(text="3. What time to what time would you like to book? (Please use 24 hour HHMM format, e.g., 1400-1500)")
+    await update.message.reply_text(text=MESSAGES["add_booking_time"])
 
     return 3
 
@@ -86,19 +86,18 @@ async def add_booking_time_callback(update: Update, context: ContextTypes.DEFAUL
 
     for existing_booking in context.user_data['existing_bookings']:
         if check_booking(new_booking, existing_booking):
-            await update.message.reply_text(text="The requested booking time overlaps with an existing booking. Please try again with a different time.")
+            await update.message.reply_text(text=MESSAGES["booking_overlap"])
             return ConversationHandler.END
         
     try:
         create.add_booking(new_booking)
     except Exception as e:
-        await update.message.reply_text(text=f"An error occurred while saving your booking: {e}")
+        await update.message.reply_text(text=MESSAGES["booking_error"].format(error=e))
         return ConversationHandler.END
         
-    await update.message.reply_text(text=f"Booking successful! Thank you for your submission. {new_booking.name_of_user}, your booking from {start_time} to {end_time} on {context.user_data['date']} has been recorded.")
+    await update.message.reply_text(text=MESSAGES["booking_success"].format(name=new_booking.name_of_user, start_time=start_time, end_time=end_time, date=context.user_data['date']))
 
     return ConversationHandler.END
-
 
 async def get_all_tele_users_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
     """Fetches all Telegram users and sends them as a message."""
