@@ -60,9 +60,7 @@ async def add_booking_date_callback(update: Update, context: ContextTypes.DEFAUL
     """Handles the user's date input and asks for the booking time."""
     booking_date = update.message.text
     context.user_data['date'] = booking_date
-
-    await update.message.reply_text(text=f"Date = {booking_date}")
-
+    
     existing_bookings = read.get_bookings_by_date(booking_date)
     exist_book_response = create_message_booking_list(existing_bookings)
 
