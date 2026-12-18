@@ -49,8 +49,8 @@ class Booking:
 			id=data["id"],
 			name_of_user=data["name_of_user"],
 			band_id=data["band_id"],
-			start_time=data["start_time"],
-			end_time=data["end_time"],
+			start_time=datetime.fromisoformat(data["start_time"]),
+			end_time=datetime.fromisoformat(data["end_time"]),
 			is_deleted=bool(data["is_deleted"]),
 			telegram_id=data["telegram_id"],
 		)

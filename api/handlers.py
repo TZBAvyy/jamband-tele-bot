@@ -14,9 +14,9 @@ def setup_handlers(app: Application) -> None:
     add_booking_handler = ConversationHandler(
     entry_points=[CommandHandler("add_booking", add_booking_start_callback)],
     states={
-        1: [MessageHandler(filters.TEXT & ~filters.COMMAND, add_booking_name_callback)],
-        2: [MessageHandler(filters.TEXT & ~filters.COMMAND, add_booking_date_callback)],
-        3: [MessageHandler(filters.TEXT & ~filters.COMMAND, add_booking_time_callback)],
+        NAME: [MessageHandler(filters.TEXT & ~filters.COMMAND, add_booking_name_callback)],
+        DATE: [MessageHandler(filters.TEXT & ~filters.COMMAND, add_booking_date_callback)],
+        TIME: [MessageHandler(filters.TEXT & ~filters.COMMAND, add_booking_time_callback)],
     },
     fallbacks=[CommandHandler("cancel", cancel_callback)],
     )
